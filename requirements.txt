@@ -1,0 +1,8 @@
+# Exact versions this repo was tested with (Python 3.13, CPU only).
+# Install: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && pip install -e .
+mujoco==4.2.0
+matplotlib==3.11.2
+numpy==2.5.5
+pytest==9.2.0
+PyYAML==6.0.5
+scipy==1.18.1

@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+  PatrolBot for Gazebo Harmonic (gz-sim 8), the simulator paired with ROS 2 Jazzy.
+  Same robot as robots/patrolbot.xml (MuJoCo), but here with REAL wheels:
+    - 2 driven wheels (radius 0.05 m, separation 0.28 m) + 1 passive ball caster
+    - gz DiffDrive system: turns /cmd_vel (v, w) into wheel speeds,
+          w_left  = (v - w*b/2) / r,   w_right = (v + w*b/2) / r
+      (b = wheel separation, r = wheel radius) and integrates odometry.
+    - gpu_lidar: 180 beams over 360 deg, 8 m range (matches the MuJoCo config)
+  Topics on the Gazebo side (bridged to ROS 2 by launch/sim.launch.py):
+    /cmd_vel  /odom  /scan  /tf  /clock
+-->
+<sdf version="1.9">
+  <model name="patrolbot">
+    <link name="base_link">
+      <pose>0 0 0.06 0 0 0</pose>
+      <inertial><mass>5.0</mass>
+        <inertia><ixx>0.06</ixx><iyy>0.06</iyy><izz>0.12</izz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.22</radius><length>0.10</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.22</radius><length>0.10</length></cylinder></geometry>
+        <material><diffuse>0.2 0.4 0.8 1</diffuse></material></visual>
+      <!-- passive caster: a frictionless sphere under the front, free in every direction -->
+      <collision name="caster"><pose>0.17 0 -0.04 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+        <surface><friction><ode><mu>0</mu><mu2>0</mu2></ode></friction></surface></collision>
+      <sensor name="lidar" type="gpu_lidar">
+        <pose>0 0 0.10 0 0 0</pose>
+        <topic>scan</topic>
+        <update_rate>10</update_rate>
+        <lidar>
+          <scan><horizontal><samples>180</samples><min_angle>-3.14159</min_angle><max_angle>3.10669</max_angle></horizontal></scan>
+          <range><min>0.12</min><max>8.0</max></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+        </lidar>
+        <always_on>1</always_on>
+        <gz_frame_id>base_link</gz_frame_id>
+      </sensor>
+    </link>
+
+    <link name="left_wheel">
+      <pose>0 0.14 0.05 -1.5708 0 0</pose>
+      <inertial><mass>0.5</mass><inertia><ixx>0.0004</ixx><iyy>0.0004</iyy><izz>0.0006</izz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.05</radius><length>0.03</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.05</radius><length>0.03</length></cylinder></geometry></visual>
+    </link>
+    <link name="right_wheel">
+      <pose>0 -0.14 0.05 -1.5708 0 0</pose>
+      <inertial><mass>0.5</mass><inertia><ixx>0.0004</ixx><iyy>0.0004</iyy><izz>0.0006</izz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.05</radius><length>0.03</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.05</radius><length>0.03</length></cylinder></geometry></visual>
+    </link>
+    <joint name="left_wheel_joint" type="revolute"><parent>base_link</parent><child>left_wheel</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="right_wheel_joint" type="revolute"><parent>base_link</parent><child>right_wheel</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.28</wheel_separation>
+      <wheel_radius>0.05</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>20</odom_publish_frequency>
+    </plugin>
+  </model>
+</sdf>

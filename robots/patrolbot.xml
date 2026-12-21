@@ -1,0 +1,50 @@
+<!--
+  PatrolBot, MJCF model (MuJoCo's native robot format; URDF also loads in MuJoCo).
+
+  Geometry follows the original URDF: 0.40 x 0.30 x 0.10 m base, 5 kg,
+  lidar on top with 12 m range.
+
+  Modelling choice (stated honestly): the base moves with three joints
+  (slide x, slide y, hinge yaw), each driven by a velocity servo. The
+  backend converts the unicycle command (v, w) into these three velocities,
+  so the robot obeys the differential-drive (non-holonomic) constraint
+  exactly. Wheel slip and motor dynamics are NOT simulated. This is the
+  standard "kinematic unicycle" abstraction used in planning research; a
+  wheel-level model can replace it later without touching any other code.
+
+  Walls are added by the backend at load time (geom group 1); the lidar
+  only sees group 1 so it never hits the robot itself.
+
+  View alone:  python -m mujoco.viewer --mjcf robots/patrolbot.xml
+-->
+<mujoco model="patrolbot">
+  <!-- 200 Hz physics; planar, so no gravity. implicitfast integrator keeps stiff velocity servos stable -->
+  <option timestep="0.005" gravity="0 0 0" integrator="implicitfast"/>
+
+  <default>
+    <geom contype="1" conaffinity="1" friction="0.5 0.005 0.0001"/>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 10" dir="0 0 -1"/>
+    <geom name="floor" type="plane" size="50 50 0.1" rgba="0.9 0.9 0.9 1" contype="0" conaffinity="0"/>
+
+    <body name="base" pos="0 0 0.08">
+      <joint name="x" type="slide" axis="1 0 0" damping="0"/>
+      <joint name="y" type="slide" axis="0 1 0" damping="0"/>
+      <joint name="yaw" type="hinge" axis="0 0 1" damping="0"/>
+      <!-- Collision shape: a cylinder of radius 0.22 m, same as the old Nav2 robot_radius -->
+      <geom name="chassis" type="cylinder" size="0.22 0.05" mass="5.0" rgba="0.2 0.4 0.8 1"/>
+      <geom name="nose" type="box" size="0.05 0.02 0.01" pos="0.2 0 0.06" rgba="1 0.3 0.2 1"
+            contype="0" conaffinity="0" mass="0.01"/>
+      <site name="lidar" pos="0 0 0.08" size="0.03"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- velocity servos: force = kv * (target_velocity - actual_velocity) -->
+    <velocity name="vx" joint="x" kv="200"/>
+    <velocity name="vy" joint="y" kv="200"/>
+    <velocity name="wz" joint="yaw" kv="5"/>
+  </actuator>
+</mujoco>

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+# Experiment outputs (regenerate with `make bench`; publish selected results under docs/)
+runs/
+# Old ROS/colcon artefacts, should they ever reappear
+build/
+install/
+log/
+# Secrets and editors
+.env
+*.pem
+.vscode/
+.idea/
+.DS_Store
+.agents/
+.codex/
+.openai/
+.claude/

@@ -1,0 +1,22 @@
+# One experiment = one YAML file. Copy it, change one thing, compare.
+backend: mujoco            # mujoco | ros2 (Gazebo Harmonic / Isaac ROS bridge / real robot) | isaac
+world: worlds/maze.yaml
+seeds: [0, 1, 2]
+max_time_s: 600
+robot_radius: 0.32          # metres (chassis 0.22 + 0.10 safety margin)
+replan_every: 20            # control steps (2 s at 10 Hz)
+goal_timeout_steps: 300     # 30 s without arriving -> blacklist goal
+map:
+  resolution: 0.1           # metres per belief cell
+sim:
+  dt: 0.1
+  n_beams: 180
+  max_range: 8.0
+  range_noise: 0.01
+  odom_noise: 0.0           # perfect odometry; raise to study drift (then SLAM is needed)
+controller:
+  lookahead: 0.5
+  v_max: 0.4
+explorer:
+  name: infogain            # nearest | infogain
+  params: {sensor_radius_cells: 60, lam: 5.0}
