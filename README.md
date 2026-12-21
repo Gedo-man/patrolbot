@@ -6,6 +6,8 @@ maintains a **probabilistic map** (its belief), decides **where to look next**,
 reduces its uncertainty. Everything runs in simulation in MuJoCo, and every
 stage is one small, commented Python module.
 
+Project website: https://ak-kalashnikov.github.io/patrolbot/
+
 ![belief map after exploring the office world](docs/assets/office_map.png)
 
 ## Pipeline
@@ -65,11 +67,14 @@ MuJoCo 3.17 matched the maze results and came very close on the loop. The office
 What these numbers do and do not say:
 - With 3 seeds, most differences are within noise. The info-gain explorer is
   better in the maze and worse in the office; that is not evidence either way yet.
-- `maze_nearest` seed 0 stopped at 67 %: frontiers were blacklisted after
-  timeouts, so the robot wrongly concluded it was done. Termination is only as
-  good as the blacklist rule; fixing it is the next piece of work.
-- "Collision steps" are 0.1 s steps with wall contact, mostly corner-cutting in
-  the office doorways. The planner does not yet penalise paths near walls.
+- `maze_nearest` seed 0 stopped at 67 %: one path search failed, the robot
+  blacklisted the area around that goal, and it was the last opening it could use.
+  It wrongly concluded it was done. Fixing this is the next piece of work.
+- "Failed goals" misses a failure on the very last step, because the log is
+  written before the goal is chosen. That run shows 0 but had 1.
+- "Collision steps" are 0.1 s steps with wall contact, nearly all in the
+  office. The planner does not penalise paths near walls, which is the likely
+  cause; it has not been confirmed.
 - Poses come from odometry with no noise. With `odom_noise > 0` the map smears;
   that is where SLAM is needed.
 

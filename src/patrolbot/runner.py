@@ -139,7 +139,8 @@ def save_map_png(grid: OccupancyGrid, truth: np.ndarray, path: Path) -> None:
     ax[1].imshow(grid.probabilities(), origin="lower", cmap="gray_r", vmin=0, vmax=1)
     ax[1].set_title("belief P(occupied)")
     for a in ax:
-        a.set_xticks([]); a.set_yticks([])
+        a.set_xticks([])
+        a.set_yticks([])
     fig.tight_layout()
     fig.savefig(path, dpi=100)
     plt.close(fig)

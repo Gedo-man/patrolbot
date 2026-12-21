@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PatrolBot: a robot that maps a building it has never seen</title>
+  <meta name="description" content="A simulated robot that explores an unknown building with lidar. How it works, what was measured and where it fails.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Sections"><ul>
+  <li><a href="#how">How it works</a></li>
+  <li><a href="#worlds">Worlds</a></li>
+  <li><a href="#results">Results</a></li>
+  <li><a href="#limits">Limits</a></li>
+  <li><a href="#run">Run it</a></li>
+  <li><a href="https://github.com/ak-kalashnikov/patrolbot">GitHub</a></li>
+</ul></nav>
+<main id="main">
+  <header>
+    <h1>A robot that maps a building it has never seen</h1>
+    <p class="lead">PatrolBot is a simulated two-wheeled robot with a lidar. It starts with an empty map, decides where to look next, plans a path there, and repeats until it finds nowhere new to go. It is written in Python and runs in the MuJoCo physics simulator.</p>
+    <figure>
+      <div class="paper"><img src="assets/office_map.png" width="1000" height="400" alt="Two floor plans of the same office side by side. The left one is the real layout. The right one, built by the robot, shows the same rooms, with grey patches it could not see."></div>
+      <figcaption>Left: the real office layout. Right: the map the robot built. Black is wall, white is open floor, and grey was never seen.</figcaption>
+    </figure>
+  </header>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p>The robot runs the same loop every tenth of a second. Each step is one small Python file.</p>
+    <ol class="steps">
+      <li><div>
+        <h3>Sense</h3>
+        <p>The simulated lidar measures the distance to the nearest wall in 180 directions, up to 8 m, with about 1 cm of random error. The simulator also gives the robot its exact position.</p>
+        <a href="https://github.com/ak-kalashnikov/patrolbot/blob/main/src/patrolbot/sim/mujoco_backend.py">mujoco_backend.py</a>
+      </div></li>
+      <li><div>
+        <h3>Update the map</h3>
+        <p>The floor is a grid, and each square holds a score for how likely it is to be a wall. A beam that hits something raises the score of that square. A beam that passes through lowers it.</p>
+        <code class="eq">new score = old score + evidence from this beam</code>
+        <p>The score is a log-odds value, which turns Bayes' rule into simple addition.</p>
+        <a href="https://github.com/ak-kalashnikov/patrolbot/blob/main/src/patrolbot/mapping/occupancy_grid.py">occupancy_grid.py</a>
+      </div></li>
+      <li><div>
+        <h3>Choose where to look</h3>
+        <p>The robot looks for frontiers: places where known open floor meets the unknown. It can choose between them in two ways.</p>
+        <p><strong>Nearest</strong> goes to the closest frontier. <strong>Information gain</strong> prefers frontiers with more uncertain map around them, minus a cost for distance.</p>
+        <code class="eq">score = uncertainty nearby − cost × distance</code>
+        <a href="https://github.com/ak-kalashnikov/patrolbot/blob/main/src/patrolbot/exploration/frontier.py">frontier.py</a>
+      </div></li>
+      <li><div>
+        <h3>Plan a path</h3>
+        <p>Walls are thickened by the robot's radius, so the robot can be treated as a single point. A* then searches for the cheapest path. Unknown squares are allowed but cost twice as much.</p>
+        <code class="eq">estimated total = cost so far + estimate of the cost left</code>
+        <a href="https://github.com/ak-kalashnikov/patrolbot/blob/main/src/patrolbot/planning/astar.py">astar.py</a>
+      </div></li>
+      <li><div>
+        <h3>Drive</h3>
+        <p>Pure pursuit aims at a point a short way ahead on the path and steers along the arc that reaches it.</p>
+        <code class="eq">curvature = 2 × sideways offset ÷ distance²</code>
+        <p>If the point is far off to the side, the robot turns on the spot first.</p>
+        <p>The motion is simplified. The simulator pushes the robot's body at the speed it asks for, so wheels, motors and slipping are not modelled.</p>
+        <a href="https://github.com/ak-kalashnikov/patrolbot/blob/main/src/patrolbot/control/pure_pursuit.py">pure_pursuit.py</a>
+      </div></li>
+    </ol>
+  </section>
+
+  <section id="worlds">
+    <h2>Test buildings</h2>
+    <div class="three">
+      <figure><div class="paper"><img src="assets/office.png" width="400" height="240" alt="Office floor plan: eight rooms along a central corridor"></div><figcaption>Office, 20 × 12 m, eight rooms</figcaption></figure>
+      <figure><div class="paper"><img src="assets/maze.png" width="240" height="240" alt="Maze floor plan"></div><figcaption>Maze, 12 × 12 m</figcaption></figure>
+      <figure><div class="paper"><img src="assets/loop.png" width="320" height="200" alt="Loop floor plan"></div><figcaption>Loop, 16 × 10 m</figcaption></figure>
+    </div>
+    <p>Each one is an ordinary image file, so <a href="https://github.com/ak-kalashnikov/patrolbot/tree/main/worlds">new floor plans can be added</a> without changing the code.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>In the loop and maze buildings, 11 of 12 runs mapped about 96% of the floor the robot could reach. One maze run stopped early, at 67%. In the office, all six runs mapped 95% to 96%, but the robot touched walls.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Results table">
+    <table>
+      <caption>Averages over three runs each. Time and distance are measured up to the moment 95% was mapped.</caption>
+      <thead><tr><th scope="col">Building</th><th scope="col">How it chose</th><th scope="col">Floor mapped</th><th scope="col">Time</th><th scope="col">Distance</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Loop</th><td>Nearest</td><td>96.5%</td><td>75 s</td><td>25 m</td></tr>
+        <tr><th scope="row">Loop</th><td>Information gain</td><td>96.3%</td><td>109 s</td><td>34 m</td></tr>
+        <tr><th scope="row">Maze</th><td>Nearest</td><td>86.4%, including the run that stopped at 67%</td><td>106 s (two of three runs)</td><td>31 m (two of three runs)</td></tr>
+        <tr><th scope="row">Maze</th><td>Information gain</td><td>96.2%</td><td>83 s</td><td>28 m</td></tr>
+        <tr><th scope="row">Office</th><td>Nearest</td><td>95.7%</td><td>218 s</td><td>56 m</td></tr>
+        <tr><th scope="row">Office</th><td>Information gain</td><td>95.4%</td><td>256 s</td><td>74 m</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>The office results did not repeat</h3>
+    <p>All 18 runs were repeated on a setup with different Python and library versions. The maze results matched and the loop results were very close. In the office, the share of floor mapped was the same, but wall contact was very different.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Wall contact in the office">
+    <table>
+      <caption>Office wall contact, in steps of 0.1 seconds. Three runs each.</caption>
+      <thead><tr><th scope="col">How it chose</th><th scope="col">First set, average</th><th scope="col">Repeat, each run</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nearest</th><td>33</td><td>15, 16 and 586</td></tr>
+        <tr><th scope="row">Information gain</th><td>84</td><td>23, 33 and 282</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The reason for the difference is not known yet. The office will be measured again.</p>
+    <h3>What these numbers cannot tell you</h3>
+    <ul>
+      <li>Three runs are too few to say which way of choosing is better.</li>
+      <li>Every run in a building starts from the same place. Only the random lidar error changes between runs.</li>
+      <li>The first set of results is in the <a href="https://github.com/ak-kalashnikov/patrolbot#readme">README</a>. The logs of the individual runs are not in the repo, but <code>make bench</code> runs them all again.</li>
+    </ul>
+  </section>
+
+  <section id="limits">
+    <h2>Known problems and limits</h2>
+    <ul>
+      <li><strong>It can stop too early.</strong> When the robot fails to reach a spot, it ignores that area for the rest of the run. In one maze run, a single failed path search ruled out the last opening it could use. It decided it was finished with a third of the floor missing.</li>
+      <li><strong>It touches walls in the office.</strong> The planner does not avoid paths that run close to walls. That is the likely cause, but it has not been confirmed.</li>
+      <li><strong>It is given its exact position.</strong> There is no SLAM: the robot does not work out where it is from its own sensors. The code can add position errors, but no results with them have been measured.</li>
+      <li><strong>Its motion is simplified.</strong> Wheels, motors and slipping are not modelled.</li>
+      <li><strong>The buildings do not change.</strong> There are no people or moving objects.</li>
+      <li><strong>The failed-goal count can be one too low.</strong> A failure on the very last step is not logged.</li>
+      <li><strong>It has only run in simulation.</strong> There is no physical robot.</li>
+    </ul>
+    <h3>Not built yet</h3>
+    <ul>
+      <li>Retrying places the robot gave up on, and keeping its paths further from walls.</li>
+      <li>Measuring all three buildings again with more runs.</li>
+      <li>Estimating what a scan would really reveal, taking walls into account.</li>
+      <li>Correcting position errors.</li>
+    </ul>
+  </section>
+
+  <section id="run">
+    <h2>Run it</h2>
+    <p>You need Python 3.10 or newer.</p>
+<pre tabindex="0" aria-label="Commands to install and run PatrolBot"><code>git clone https://github.com/ak-kalashnikov/patrolbot.git
+cd patrolbot
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install --upgrade pip
+pip install -e ".[dev]"
+make test     # the unit tests
+make demo     # one run in the office
+make bench    # every building, then the results table</code></pre>
+    <p><code>make demo</code> saves its map and measurements in <code>runs/office_nearest/seed_0/</code>.</p>
+  </section>
+</main>
+<footer><a href="https://github.com/ak-kalashnikov/patrolbot">Source code on GitHub</a>, under the Apache 2.0 licence.</footer>
+</body>
+</html>
