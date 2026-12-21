@@ -8,8 +8,7 @@ FRONTIER (Yamauchi, CIRA 1997): a FREE cell that touches at least one
 UNKNOWN cell (4-neighbourhood). Standing near a frontier and scanning is
 guaranteed to reveal new space, so "go to a frontier, scan, repeat" explores
 the whole reachable area. When no reachable frontier is left, the
-reachable map is complete -> STOP (this is the termination rule the old
-code lacked).
+reachable map is complete -> STOP.
 
 Frontier cells are grouped into CLUSTERS (connected components, 8-connected)
 so we choose between "openings", not single pixels.
@@ -23,9 +22,9 @@ occlusion. Exact expected IG needs ray casting (Bourgault et al., IROS 2002;
 Stachniss, Grisetti & Burgard, RSS 2005). Upgrading this bound is a natural
 first research step.
 
-Robustness fixes over the old code:
+Robustness rules:
   * the goal is a frontier cell that is NOT inside an inflated obstacle
-    (the old code sent the raw centroid, which can lie in a wall);
+    (the raw cluster centroid can lie in a wall);
   * failed goals are BLACKLISTED with a radius, so the robot never retries
     the same unreachable spot forever.
 =============================================================================

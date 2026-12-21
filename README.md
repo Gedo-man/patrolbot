@@ -29,8 +29,9 @@ stage is one small, commented Python module.
 ## Install
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && pip install -e ".[dev]"
+python3 -m venv .venv && source .venv/bin/activate   # Python 3.10 or newer
+pip install --upgrade pip
+pip install -e ".[dev]"
 make test        # 7 unit tests (math properties, not just smoke tests)
 make demo        # one run in the office world -> runs/office_nearest/seed_0/
 make bench       # all configs x seeds, then the table below + runs/coverage.png
@@ -55,6 +56,10 @@ Regenerate with `make worlds`.
 | office_infogain | 3 | 0.954 ± 0.001 | 256.1 ± 24.4 | 73.6 ± 9.2 | 84.0 ± 46.8 | 16.0 ± 2.9 |
 | office_nearest | 3 | 0.957 ± 0.001 | 217.7 ± 20.0 | 55.9 ± 6.9 | 32.7 ± 3.7 | 11.7 ± 0.9 |
 
+These numbers come from one machine (Python 3.13). A re-run with Python 3.10 and
+MuJoCo 3.17 matched the maze results and came very close on the loop. The office results differed: `office_nearest` had 15, 16 and
+586 collision steps over its three seeds. They will be re-measured.
+
 ![coverage vs distance](docs/assets/coverage.png)
 
 What these numbers do and do not say:
@@ -62,7 +67,7 @@ What these numbers do and do not say:
   better in the maze and worse in the office; that is not evidence either way yet.
 - `maze_nearest` seed 0 stopped at 67 %: frontiers were blacklisted after
   timeouts, so the robot wrongly concluded it was done. Termination is only as
-  good as the blacklist rule; fixing it is open issue #1.
+  good as the blacklist rule; fixing it is the next piece of work.
 - "Collision steps" are 0.1 s steps with wall contact, mostly corner-cutting in
   the office doorways. The planner does not yet penalise paths near walls.
 - Poses come from odometry with no noise. With `odom_noise > 0` the map smears;

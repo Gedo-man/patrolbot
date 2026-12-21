@@ -1,10 +1,10 @@
 # Common commands. `make help` lists them.
-PY ?= python
+PY ?= python3
 
 help:        ## show this help
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/\t/'
 venv:        ## create .venv and install everything
-	$(PY) -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e ".[dev]"
+	$(PY) -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install -e ".[dev]"
 worlds:      ## regenerate the bundled worlds
 	$(PY) scripts/make_worlds.py
 test:        ## run unit tests
