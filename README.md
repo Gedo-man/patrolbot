@@ -60,9 +60,17 @@ Regenerate with `make worlds`.
 
 These numbers come from one machine (Python 3.13). A re-run with Python 3.10 and
 MuJoCo 3.17 matched the maze results and came very close on the loop. In the office, coverage
-matched but collision steps did not: `office_nearest` had 15, 16 and 586, and
-`office_infogain` had 23, 33 and 282. The reason is not known. The logs of these
-runs are not in the repo.
+was similar but time, distance and collision steps were not. Collision steps per seed:
+
+| config | MuJoCo 3.17 | MuJoCo 3.11 |
+|---|---|---|
+| office_nearest | 15, 16, 586 | 37, 73, 125 |
+| office_infogain | 23, 33, 282 | 39, 4, 169 |
+
+Only the MuJoCo version differs between those two columns; repeating a run with
+the same version gives the same result. With 3.11, `office_infogain` seed 2 ended
+at 94.5 % and never reached 95 %. The version used for the first table was not
+recorded. The re-runs are in `docs/results/repeat_runs.json`.
 
 ![coverage vs distance](docs/assets/coverage.png)
 
