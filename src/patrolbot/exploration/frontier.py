@@ -19,8 +19,7 @@ Every strategy below is a SCORE over candidate goals g:
 where IG(g) is the map entropy (bits) inside the lidar disc around g; that is
 an UPPER BOUND on the information a scan at g can give, because it ignores
 occlusion. Exact expected IG needs ray casting (Bourgault et al., IROS 2002;
-Stachniss, Grisetti & Burgard, RSS 2005). Upgrading this bound is a natural
-first research step.
+Stachniss, Grisetti & Burgard, RSS 2005) and is not implemented here.
 
 Robustness rules:
   * the goal is a frontier cell that is NOT inside an inflated obstacle

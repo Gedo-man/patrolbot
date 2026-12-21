@@ -2,7 +2,7 @@
 Bayesian occupancy-grid mapping with known poses.
 
 =============================================================================
-THEORY (read this first)
+THEORY
 =============================================================================
 We split the floor into square cells of side `resolution` metres. Each cell
 i is either occupied (m_i = 1) or free (m_i = 0). We never know m_i for sure,

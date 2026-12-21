@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PatrolBot: a robot that maps a building it has never seen</title>
+  <title>PatrolBot</title>
   <meta name="description" content="A simulated robot that explores an unknown building with lidar. How it works, what was measured and where it fails.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -20,7 +20,7 @@
 </ul></nav>
 <main id="main">
   <header>
-    <h1>A robot that maps a building it has never seen</h1>
+    <h1>PatrolBot</h1>
     <p class="lead">PatrolBot is a simulated two-wheeled robot with a lidar. It starts with an empty map, decides where to look next, plans a path there, and repeats until it finds nowhere new to go. It is written in Python and runs in the MuJoCo physics simulator.</p>
     <figure>
       <div class="paper"><img src="assets/office_map.png" width="1000" height="400" alt="Two floor plans of the same office side by side. The left one is the real layout. The right one, built by the robot, shows the same rooms, with grey patches it could not see."></div>
@@ -30,7 +30,7 @@
 
   <section id="how">
     <h2>How it works</h2>
-    <p>The robot runs the same loop every tenth of a second. Each step is one small Python file.</p>
+    <p>The robot runs the same loop every tenth of a second. Each step links to its source file.</p>
     <ol class="steps">
       <li><div>
         <h3>Sense</h3>
@@ -75,7 +75,7 @@
       <figure><div class="paper"><img src="assets/maze.png" width="240" height="240" alt="Maze floor plan"></div><figcaption>Maze, 12 × 12 m</figcaption></figure>
       <figure><div class="paper"><img src="assets/loop.png" width="320" height="200" alt="Loop floor plan"></div><figcaption>Loop, 16 × 10 m</figcaption></figure>
     </div>
-    <p>Each one is an ordinary image file, so <a href="https://github.com/ak-kalashnikov/patrolbot/tree/main/worlds">new floor plans can be added</a> without changing the code.</p>
+    <p>Each one is an ordinary image file, stored in <a href="https://github.com/ak-kalashnikov/patrolbot/tree/main/worlds"><code>worlds/</code></a> with a short settings file.</p>
   </section>
 
   <section id="results">
@@ -108,7 +108,7 @@
     </table>
     </div>
     <p>The reason for the difference is not known yet. The office will be measured again.</p>
-    <h3>What these numbers cannot tell you</h3>
+    <h3>Notes on these numbers</h3>
     <ul>
       <li>Three runs are too few to say which way of choosing is better.</li>
       <li>Every run in a building starts from the same place. Only the random lidar error changes between runs.</li>
@@ -133,6 +133,7 @@
       <li>Measuring all three buildings again with more runs.</li>
       <li>Estimating what a scan would really reveal, taking walls into account.</li>
       <li>Correcting position errors.</li>
+      <li>Repeated patrols. Despite the name, the robot only explores once.</li>
     </ul>
   </section>
 

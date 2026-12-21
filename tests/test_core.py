@@ -1,4 +1,4 @@
-"""Unit tests: each checks one mathematical property, not just "it runs"."""
+"""Unit tests for mapping, planning and control."""
 
 import itertools
 import math

@@ -1,11 +1,11 @@
 """
-Metrics: turning a run into numbers you can compare across methods.
+Metrics logged during a run.
 
 Coverage(t) = |{cells known FREE in the robot's map} ∩ {truly free & reachable cells}|
               / |{truly free & reachable cells}|
 "Reachable" = connected to the start through cells the robot can fit in,
 computed once from the ground-truth world. Without that restriction, a
-closed room would make 100 % impossible and the metric would lie.
+closed room would make 100 % impossible.
 
 Logged per control step (CSV, one row per step):
     t, distance_m, coverage, entropy_bits, collisions, goals_ok, goals_failed

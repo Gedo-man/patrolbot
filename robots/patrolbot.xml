@@ -7,8 +7,8 @@
   (slide x, slide y, hinge yaw), each driven by a velocity servo. The
   backend converts the unicycle command (v, w) into these three velocities,
   so the robot obeys the differential-drive (non-holonomic) constraint
-  exactly. Wheel slip and motor dynamics are NOT simulated. This is the
-  standard "kinematic unicycle" abstraction used in planning research.
+  exactly. Wheel slip and motor dynamics are NOT simulated. This is a
+  kinematic unicycle model.
 
   Walls are added by the backend at load time (geom group 1); the lidar
   only sees group 1 so it never hits the robot itself.

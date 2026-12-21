@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "PatrolBot: a modular testbed for belief-based robot exploration"
+title: "PatrolBot: simulated lidar exploration in MuJoCo"
 authors:
   - name: "gedo"
 version: 0.2.0

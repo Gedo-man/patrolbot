@@ -1,10 +1,10 @@
-# PatrolBot: a modular testbed for belief-based robot exploration
+# PatrolBot
 
-A differential-drive robot with a 2-D lidar explores an unknown building. It
-maintains a **probabilistic map** (its belief), decides **where to look next**,
-**plans** a collision-free path and **follows** it, and logs how fast it
-reduces its uncertainty. Everything runs in simulation in MuJoCo, and every
-stage is one small, commented Python module.
+A simulated robot with a 2-D lidar explores a building it has no map of. It
+builds a probabilistic map, chooses where to go next, plans a path with A* and
+follows it with pure pursuit. It logs coverage, distance, map entropy and wall
+contact. It runs in MuJoCo only; there is no physical robot. The motion is a
+kinematic unicycle: wheels, motors and slip are not modelled.
 
 Project website: https://ak-kalashnikov.github.io/patrolbot/
 
@@ -34,7 +34,7 @@ Project website: https://ak-kalashnikov.github.io/patrolbot/
 python3 -m venv .venv && source .venv/bin/activate   # Python 3.10 or newer
 pip install --upgrade pip
 pip install -e ".[dev]"
-make test        # 7 unit tests (math properties, not just smoke tests)
+make test        # 7 tests
 make demo        # one run in the office world -> runs/office_nearest/seed_0/
 make bench       # all configs x seeds, then the table below + runs/coverage.png
 make view        # look at the robot in the MuJoCo viewer
@@ -42,8 +42,8 @@ make view        # look at the robot in the MuJoCo viewer
 
 ## Worlds
 
-`worlds/*.pgm + *.yaml` use the ROS `map_server` format (black = wall), so any
-2-D map from a dataset or a floor plan drops in. Bundled:
+`worlds/*.pgm + *.yaml` use the ROS `map_server` format (black = wall), so other
+2-D maps in that format can be added. Bundled:
 `office` (20 × 12 m, 8 rooms), `maze` (12 × 12 m), `loop` (16 × 10 m).
 Regenerate with `make worlds`.
 
@@ -59,36 +59,38 @@ Regenerate with `make worlds`.
 | office_nearest | 3 | 0.957 ± 0.001 | 217.7 ± 20.0 | 55.9 ± 6.9 | 32.7 ± 3.7 | 11.7 ± 0.9 |
 
 These numbers come from one machine (Python 3.13). A re-run with Python 3.10 and
-MuJoCo 3.17 matched the maze results and came very close on the loop. The office results differed: `office_nearest` had 15, 16 and
-586 collision steps over its three seeds. They will be re-measured.
+MuJoCo 3.17 matched the maze results and came very close on the loop. In the office, coverage
+matched but collision steps did not: `office_nearest` had 15, 16 and 586, and
+`office_infogain` had 23, 33 and 282. The reason is not known. The logs of these
+runs are not in the repo.
 
 ![coverage vs distance](docs/assets/coverage.png)
 
-What these numbers do and do not say:
+Notes:
 - With 3 seeds, most differences are within noise. The info-gain explorer is
   better in the maze and worse in the office; that is not evidence either way yet.
 - `maze_nearest` seed 0 stopped at 67 %: one path search failed, the robot
   blacklisted the area around that goal, and it was the last opening it could use.
-  It wrongly concluded it was done. Fixing this is the next piece of work.
+  It wrongly concluded it was done. This is not fixed yet.
 - "Failed goals" misses a failure on the very last step, because the log is
   written before the goal is chosen. That run shows 0 but had 1.
 - "Collision steps" are 0.1 s steps with wall contact, nearly all in the
   office. The planner does not penalise paths near walls, which is the likely
   cause; it has not been confirmed.
-- Poses come from odometry with no noise. With `odom_noise > 0` the map smears;
-  that is where SLAM is needed.
+- The robot is given its exact pose. There is no SLAM. `odom_noise` adds pose
+  error, but no results with it have been measured.
 
 ## Extending
 
 - **New explorer:** subclass `Explorer` in `exploration/frontier.py`, implement `select_goal`, register it in `STRATEGIES`, write a config.
 - **New world:** drop `name.pgm` + `name.yaml` into `worlds/`.
 
-## Roadmap
+## Not built
 
-1. Exact expected information gain with ray casting (occlusion-aware), not the disc upper bound.
-2. Pose uncertainty: odometry noise + a particle filter or graph SLAM module.
-3. Resource-bounded exploration: battery/time budget as a regulated variable.
-4. Persistent patrol: revisit schedule driven by how uncertainty grows over time.
+1. Information gain that accounts for walls blocking the view. The current version counts all uncertain cells within lidar range.
+2. Estimating the pose from sensors (SLAM).
+3. A battery or time budget.
+4. Repeated patrols. Despite the name, the robot only explores once.
 
 ## Citation
 
