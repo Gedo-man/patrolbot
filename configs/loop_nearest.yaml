@@ -1,5 +1,4 @@
 # One experiment = one YAML file. Copy it, change one thing, compare.
-backend: mujoco            # mujoco | ros2 (Gazebo Harmonic / Isaac ROS bridge / real robot) | isaac
 world: worlds/loop.yaml
 seeds: [0, 1, 2]
 max_time_s: 600

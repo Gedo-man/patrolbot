@@ -4,8 +4,8 @@ Regenerate the bundled worlds deterministically (no randomness).
     python scripts/make_worlds.py
 
 Each world is written as worlds/<name>.pgm + worlds/<name>.yaml in ROS
-map_server format, so any external map (e.g. a SLAM Toolbox map from a real
-robot, or a floor plan from a public dataset) can be added the same way.
+map_server format, so any external map (e.g. a floor
+plan from a public dataset) can be added the same way.
 """
 
 import sys

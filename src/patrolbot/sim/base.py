@@ -1,11 +1,8 @@
 """
-The ONE interface between "the world" and "the brain".
+The interface between the MuJoCo simulator and the mapping/planning code.
 
-Everything above this line (mapping, planning, exploration, metrics) only sees
-`Observation` and calls `step(v, w)`. Everything below it (MuJoCo today; a
-ROS 2 bridge, Isaac Sim or a real robot tomorrow) implements `SimBackend`.
-Swapping simulators therefore never touches research code. This pattern is
-the "ports and adapters" / hardware-abstraction idea used by ROS itself.
+Mapping, planning, exploration and metrics only see `Observation` and call
+`step(v, w)`; the simulator in `mujoco_backend.py` provides both.
 """
 
 from __future__ import annotations
@@ -41,7 +38,7 @@ class Observation:
 
 
 class SimBackend(Protocol):
-    """Any simulator or robot must provide these three methods."""
+    """The three methods the rest of the code calls on the simulator."""
 
     def reset(self, seed: int) -> Observation:
         """Put the robot at its start pose; seed makes noise reproducible."""

@@ -40,23 +40,9 @@ def downsample_walls(walls: np.ndarray, k: int) -> np.ndarray:
     return walls[:h, :w].reshape(h // k, k, w // k, k).any(axis=(1, 3))
 
 
-def make_backend(cfg: dict, world):
-    """Pick the simulator from the config's `backend` key. Research code below never knows which."""
-    name = cfg.get("backend", "mujoco")
-    if name == "mujoco":
-        return MujocoBackend(world, **cfg.get("sim", {}))
-    if name == "ros2":  # Gazebo Harmonic, Isaac Sim's ROS bridge, or a real robot
-        from .sim.ros2_backend import Ros2Backend
-        return Ros2Backend(world, dt=cfg.get("sim", {}).get("dt", 0.1))
-    if name == "isaac":
-        from .sim.isaac_backend import IsaacBackend
-        return IsaacBackend(world)
-    raise ValueError(f"unknown backend {name!r}")
-
-
 def run_episode(cfg: dict, seed: int, out_dir: Path, verbose: bool = True) -> dict:
     world = load_world(REPO / cfg["world"])
-    sim = make_backend(cfg, world)
+    sim = MujocoBackend(world, **cfg.get("sim", {}))
     obs = sim.reset(seed)
 
     # ---------------------------------------------------------------- belief
@@ -163,13 +149,10 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Run exploration episodes.")
     p.add_argument("--config", required=True)
     p.add_argument("--seeds", type=int, nargs="+", default=None, help="override seeds in config")
-    p.add_argument("--backend", default=None, help="override the config's backend (mujoco | ros2 | isaac)")
-    args, _ = p.parse_known_args(argv)  # tolerate extra ROS arguments (--ros-args ...)
+    args = p.parse_args(argv)
     cfg = yaml.safe_load(Path(args.config).read_text())
-    if args.backend:
-        cfg["backend"] = args.backend
     seeds = args.seeds or cfg.get("seeds", [0])
-    name = Path(args.config).stem + ("" if cfg.get("backend", "mujoco") == "mujoco" else "_" + cfg["backend"])
+    name = Path(args.config).stem
     for s in seeds:
         run_episode(cfg, s, REPO / "runs" / name / f"seed_{s}")
 

@@ -1,5 +1,5 @@
 <!--
-  PatrolBot, MJCF model (MuJoCo's native robot format; URDF also loads in MuJoCo).
+  PatrolBot, MJCF model (MuJoCo's native robot format).
 
   Geometry follows the original URDF: 0.40 x 0.30 x 0.10 m base, 5 kg,
   lidar on top with 12 m range.
@@ -9,8 +9,7 @@
   backend converts the unicycle command (v, w) into these three velocities,
   so the robot obeys the differential-drive (non-holonomic) constraint
   exactly. Wheel slip and motor dynamics are NOT simulated. This is the
-  standard "kinematic unicycle" abstraction used in planning research; a
-  wheel-level model can replace it later without touching any other code.
+  standard "kinematic unicycle" abstraction used in planning research.
 
   Walls are added by the backend at load time (geom group 1); the lidar
   only sees group 1 so it never hits the robot itself.

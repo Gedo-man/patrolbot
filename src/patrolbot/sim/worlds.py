@@ -1,9 +1,8 @@
 """
 Worlds are stored as ROS map_server maps: a PGM image + a YAML sidecar.
 
-Why this format? It is the de-facto standard for 2-D robot maps (ROS 1, ROS 2
-Nav2, many datasets), so any map you find online or build with a real robot
-drops straight in. The YAML says:
+Why this format? It is the de-facto standard for 2-D robot maps,
+so maps from other tools and datasets drop straight in. The YAML says:
     image: office.pgm       # grayscale image, black = wall, white = free
     resolution: 0.05        # metres per pixel
     origin: [x, y, yaw]     # world pose of the image's lower-left pixel
