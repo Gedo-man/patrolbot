@@ -5,10 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PatrolBot</title>
   <meta name="description" content="A simulated robot that maps a building with lidar: method, results and known problems.">
-  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <meta name="author" content="Gedo-man">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PatrolBot">
+  <meta property="og:description" content="A simulated robot that maps a building with lidar: method, results and known problems.">
+  <meta property="og:url" content="https://gedo-man.github.io/patrolbot/">
+  <meta property="og:image" content="https://gedo-man.github.io/patrolbot/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <style>.map { background: #fff; padding: .5rem; border: 1px solid var(--line); } video { width: 100%; height: auto; display: block; } .cols .note { margin: .4rem 0 0; } .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.2rem; } .narrow { max-width: 24rem !important; }</style>
+  <style>.map { background: #fff; padding: .5rem; border: 1px solid var(--line); } video { width: 100%; height: auto; display: block; } .cols .note { margin: .4rem 0 0; } .three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.2rem; } .narrow { max-width: 24rem !important; margin-inline: auto; }</style>
   <script type="module" src="site.js"></script>
 </head>
 <body>
@@ -21,11 +29,13 @@
   </nav></header>
   <div class="page">
     <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#abstract">Abstract</a></li>
       <li><a href="#question">Question</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="#reproduce">Reproduce it</a></li>
+      <li><a href="#cite">Cite</a></li>
     </ol></aside>
     <main id="main">
       <div class="title">
@@ -34,6 +44,12 @@
         <p class="byline">Gedo-man, 2026</p>
         <p class="links"><a class="button main" href="https://github.com/Gedo-man/patrolbot">Code</a><a class="button" href="#results">Results</a><a class="button" href="#limits">Limits</a></p>
       </div>
+      <section>
+        <div class="abstract">
+          <h2 id="abstract">Abstract</h2>
+          <p>A simulated robot explores a building it has no map of, using a lidar with a range of 8 m. It builds a map, picks the next place to go, plans a path and drives there. Two rules for picking the next place were tried in three buildings. Runs usually ended with 94% to 96% of the reachable floor mapped. One maze run stopped early at 67%, and in the office the robot touched walls. The robot is given its exact position, and there is no physical robot.</p>
+        </div>
+      </section>
       <section>
         <h2 id="question">Question</h2>
 <p>A robot is placed in a building it has no map of. It has to decide where to go next, and when it is finished.</p>
@@ -44,7 +60,7 @@
         <h2 id="method">Method</h2>
 <p>The robot repeats five steps, ten times a second.</p><h3>1. Sense</h3><p>The simulated lidar measures the distance to the nearest wall in 180 directions, up to 8 m, with a random error of about 1 cm. The simulator also gives the robot its exact position.</p><p class="source">Code: <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/sim/mujoco_backend.py#L75-L90">mujoco_backend.py, <code>_scan</code></a></p><h3>2. Update the map</h3><p>The floor is a grid of 0.1 m squares. Each square holds a score for how likely it is to be a wall. A beam that hits something raises the score of that square, and a beam that passes through lowers it.</p><div class="eq"><math display="block"><mi>l</mi><mo>=</mo><mtext>log</mtext><mfrac><mrow><mi>p</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></math></div><div class="eq"><math display="block"><mi>l</mi><mo>←</mo><mi>l</mi><mo>+</mo><mtext>evidence</mtext></math></div><p>Here <i>p</i> is the probability that the square is a wall. Storing it as <i>l</i>, the log-odds, turns Bayes' rule into addition. A hit adds 0.85 and a pass subtracts 0.4. The score stays between −4 and 4, so later scans can still change it. A square counts as wall above <i>p</i> = 0.65, as open floor below 0.35, and as unknown in between.</p>
 <p>This treats every square as independent, which real walls are not.</p><p class="source">Code: <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/mapping/occupancy_grid.py#L135-L162">occupancy_grid.py, <code>integrate_scan</code></a></p><h3>3. Choose where to go</h3><p>A frontier is a place where known open floor meets the unknown. The <b>nearest</b> rule goes to the closest one. The <b>information gain</b> rule goes to the one with the highest score:</p><div class="eq"><math display="block"><mtext>score</mtext><mo>=</mo><mi>H</mi><mo>−</mo><mn>5</mn><mi>d</mi></math></div><p><i>H</i> is the total uncertainty, in bits, of all squares within 6 m of the frontier, and <i>d</i> is the distance to it in squares. <i>H</i> ignores walls that would block the view, so it is an upper limit on what a scan there could reveal.</p><p class="source">Code: <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/exploration/frontier.py#L99-L106">frontier.py, <code>NearestFrontier</code></a>, <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/exploration/frontier.py#L109-L134">frontier.py, <code>InfoGainFrontier</code></a></p><h3>4. Plan a path</h3><p>Walls are thickened by 0.32 m (the robot's 0.22 m radius plus a margin), so the robot can be treated as a single point. A* then searches for the cheapest path. Unknown squares are allowed but cost twice as much.</p><div class="eq"><math display="block"><mi>f</mi><mo>=</mo><mi>g</mi><mo>+</mo><mi>h</mi></math></div><p><i>g</i> is the cost of the path so far, and <i>h</i> is the lowest possible cost from there to the goal on an empty grid. A* always continues from the square with the smallest <i>f</i>. The path is planned again every 2 seconds.</p><p class="source">Code: <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/planning/astar.py#L48-L57">astar.py, <code>inflate</code></a>, <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/planning/astar.py#L60-L105">astar.py, <code>astar</code></a></p><h3>5. Drive</h3><p>Pure pursuit aims at a point about 0.5 m ahead on the path and steers along the arc that reaches it.</p><div class="eq"><math display="block"><mi>κ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>y</mi></mrow><mrow><msup><mi>L</mi><mrow><mn>2</mn></mrow></msup></mrow></mfrac></math></div><div class="eq"><math display="block"><mi>ω</mi><mo>=</mo><mi>v</mi><mi>κ</mi></math></div><p><i>L</i> is the distance to that point, <i>y</i> is how far it lies to the side, <i>v</i> is the speed (at most 0.4 m/s), <i>κ</i> is how sharply the arc bends, and <i>ω</i> is the turn rate. If the point is far off to the side, the robot turns on the spot first.</p>
-<p>The motion is simplified. The simulator pushes the robot's body at the speed it asks for, so wheels, motors and slipping are not modelled.</p><p class="source">Code: <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/control/pure_pursuit.py#L45-L67">pure_pursuit.py, <code>command</code></a></p><h3>When it stops</h3><p>A run ends when no usable frontier is left, or after 600 seconds. If the robot cannot plan a path to a goal, or takes longer than 30 seconds to reach it, it gives up on everything within 0.6 m of that goal.</p><figure class=""><div class="cols"><div><img class="map" src="assets/map_growth_1.png" width="1000" height="600" alt="Part of the corridor and two rooms are mapped"><p class=note>5 seconds, 24% mapped</p></div><div><img class="map" src="assets/map_growth_2.png" width="1000" height="600" alt="The first two rooms are mapped"><p class=note>45 seconds, 30% mapped</p></div><div><img class="map" src="assets/map_growth_3.png" width="1000" height="600" alt="The corridor and more rooms are mapped"><p class=note>110 seconds, 74% mapped</p></div><div><img class="map" src="assets/map_growth_4.png" width="1000" height="600" alt="All eight rooms are mapped"><p class=note>225 seconds, 96% mapped, finished</p></div></div><figcaption><b>Figure 2.</b> One office run with the nearest rule (run 1, MuJoCo 3.11). The green line is the path driven and the orange dot is the robot.</figcaption></figure><h3>Test buildings</h3><figure class=""><div class="cols three"><div><img class="map" src="assets/office.png" width="400" height="240" alt="Office floor plan: eight rooms along a corridor"><p class=note>Office, 20 × 12 m</p></div><div><img class="map" src="assets/maze.png" width="240" height="240" alt="Maze floor plan"><p class=note>Maze, 12 × 12 m</p></div><div><img class="map" src="assets/loop.png" width="320" height="200" alt="Loop floor plan: a corridor around a solid block"><p class=note>Loop, 16 × 10 m</p></div></div><figcaption><b>Figure 3.</b> The three buildings. Every run in a building starts from the same place; only the random lidar error changes.</figcaption></figure>
+<p>The motion is simplified. The simulator pushes the robot's body at the speed it asks for, so wheels, motors and slipping are not modelled.</p><p class="source">Code: <a href="https://github.com/Gedo-man/patrolbot/blob/39fba68f8f890dc65e193b83458ec51aedc35e1f/src/patrolbot/control/pure_pursuit.py#L45-L67">pure_pursuit.py, <code>command</code></a></p><h3>When it stops</h3><p>A run ends when no usable frontier is left, or after 600 seconds. If the robot cannot plan a path to a goal, or takes longer than 30 seconds to reach it, it gives up on everything within 0.6 m of that goal.</p><div class="gallery"><figure><img class="map" src="assets/map_growth_1.png" width="1000" height="600" alt="Part of the corridor and two rooms are mapped"><figcaption>5 seconds, 24% mapped</figcaption></figure><figure><img class="map" src="assets/map_growth_2.png" width="1000" height="600" alt="The first two rooms are mapped"><figcaption>45 seconds, 30% mapped</figcaption></figure><figure><img class="map" src="assets/map_growth_3.png" width="1000" height="600" alt="The corridor and more rooms are mapped"><figcaption>110 seconds, 74% mapped</figcaption></figure><figure><img class="map" src="assets/map_growth_4.png" width="1000" height="600" alt="All eight rooms are mapped"><figcaption>225 seconds, 96% mapped, finished</figcaption></figure></div><p class="note"><b>Figure 2.</b> One office run with the nearest rule (run 1, MuJoCo 3.11). The green line is the path driven and the orange dot is the robot.</p><h3>Test buildings</h3><figure class=""><div class="cols three"><div><img class="map" src="assets/office.png" width="400" height="240" alt="Office floor plan: eight rooms along a corridor"><p class=note>Office, 20 × 12 m</p></div><div><img class="map" src="assets/maze.png" width="240" height="240" alt="Maze floor plan"><p class=note>Maze, 12 × 12 m</p></div><div><img class="map" src="assets/loop.png" width="320" height="200" alt="Loop floor plan: a corridor around a solid block"><p class=note>Loop, 16 × 10 m</p></div></div><figcaption><b>Figure 3.</b> The three buildings. Every run in a building starts from the same place; only the random lidar error changes.</figcaption></figure>
       </section>
       <section>
         <h2 id="results">Results</h2>
@@ -67,6 +83,15 @@ make test     # the tests
 make demo     # one run in the office
 make bench    # all 18 runs, then the results table</code></pre><p><code>make demo</code> saves its map and measurements in <code>runs/office_nearest/seed_0/</code>. The MuJoCo version is not fixed, so office numbers will differ between versions. To repeat the two sets in Table 2, install <code>mujoco==3.17.0</code> or <code>mujoco==3.11.0</code>.</p>
 <p>All settings are in <a href="https://github.com/Gedo-man/patrolbot/tree/main/configs">configs/</a>.</p><h3>Methods used</h3><ul><li>Occupancy grid mapping: Thrun, Burgard and Fox, <cite>Probabilistic Robotics</cite>, 2005, chapter 9.</li><li>Frontier exploration: Yamauchi, CIRA 1997.</li><li>Information gain for exploration: Bourgault et al., IROS 2002.</li><li>A* search: Hart, Nilsson and Raphael, 1968.</li><li>Pure pursuit: Coulter, CMU-RI-TR-92-01, 1992.</li><li>MuJoCo: Todorov, Erez and Tassa, IROS 2012.</li></ul>
+      </section>
+      <section>
+        <h2 id="cite">Cite</h2>
+        <pre><code>@software{patrolbot,
+  title  = {PatrolBot},
+  author = {Gedo-man},
+  year   = {2026},
+  url    = {https://github.com/Gedo-man/patrolbot}
+}</code></pre>
       </section>
     </main>
   </div>

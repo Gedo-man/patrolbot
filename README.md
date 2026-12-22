@@ -6,7 +6,7 @@ follows it with pure pursuit. It logs coverage, distance, map entropy and wall
 contact. It runs in MuJoCo only; there is no physical robot. The motion is a
 kinematic unicycle: wheels, motors and slip are not modelled.
 
-Project website: https://gedo-man.github.io/patrolbot/
+**Live website:** https://gedo-man.github.io/patrolbot/
 
 ![belief map after exploring the office world](docs/assets/office_map.png)
 
