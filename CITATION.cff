@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "PatrolBot: simulated lidar exploration in MuJoCo"
 authors:
-  - name: "gedo"
+  - name: "Akhil Mavallapalli"
 version: 0.2.0
 date-released: 2026-12-21
 license: Apache-2.0

@@ -9,7 +9,7 @@ description = "Simulated lidar exploration in MuJoCo: occupancy-grid mapping, fr
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "gedo" }]
+authors = [{ name = "Akhil Mavallapalli" }]
 dependencies = ["mujoco>=3.1", "numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
