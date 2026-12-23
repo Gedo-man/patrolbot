@@ -79,8 +79,8 @@ python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install --upgrade pip
 pip install -e ".[dev]"
 make test     # the tests
-make demo     # one run in the office
-make bench    # all 18 runs, then the results table</code></pre><p><code>make demo</code> saves its map and measurements in <code>runs/office_nearest/seed_0/</code>. The MuJoCo version is not fixed, so office numbers will differ between versions. To repeat the two sets in Table 2, install <code>mujoco==3.17.0</code> or <code>mujoco==3.11.0</code>.</p>
+make run      # one run in the office
+make bench    # all 18 runs, then the results table</code></pre><p><code>make run</code> saves its map and measurements in <code>runs/office_nearest/seed_0/</code>. The MuJoCo version is not fixed, so office numbers will differ between versions. To repeat the two sets in Table 2, install <code>mujoco==3.17.0</code> or <code>mujoco==3.11.0</code>.</p>
 <p>All settings are in <a href="https://github.com/Gedo-man/patrolbot/tree/main/configs">configs/</a>.</p><h3>Methods used</h3><ul><li>Occupancy grid mapping: Thrun, Burgard and Fox, <cite>Probabilistic Robotics</cite>, 2005, chapter 9.</li><li>Frontier exploration: Yamauchi, CIRA 1997.</li><li>Information gain for exploration: Bourgault et al., IROS 2002.</li><li>A* search: Hart, Nilsson and Raphael, 1968.</li><li>Pure pursuit: Coulter, CMU-RI-TR-92-01, 1992.</li><li>MuJoCo: Todorov, Erez and Tassa, IROS 2012.</li></ul>
       </section>
       <section>

@@ -6,8 +6,6 @@ follows it with pure pursuit. It logs coverage, distance, map entropy and wall
 contact. It runs in MuJoCo only; there is no physical robot. The motion is a
 kinematic unicycle: wheels, motors and slip are not modelled.
 
-**Live website:** https://gedo-man.github.io/patrolbot/
-
 ![belief map after exploring the office world](docs/assets/office_map.png)
 
 ## Pipeline
@@ -35,7 +33,7 @@ python3 -m venv .venv && source .venv/bin/activate   # Python 3.10 or newer
 pip install --upgrade pip
 pip install -e ".[dev]"
 make test        # 7 tests
-make demo        # one run in the office world -> runs/office_nearest/seed_0/
+make run         # one run in the office world -> runs/office_nearest/seed_0/
 make bench       # all configs x seeds, then the table below + runs/coverage.png
 make view        # look at the robot in the MuJoCo viewer
 ```

@@ -9,7 +9,7 @@ worlds:      ## regenerate the bundled worlds
 	$(PY) scripts/make_worlds.py
 test:        ## run unit tests
 	$(PY) -m pytest -q
-demo:        ## one exploration run in the office world
+run:         ## one exploration run in the office world
 	$(PY) -m patrolbot.runner --config configs/office_nearest.yaml --seeds 0
 bench:       ## every config x every seed, then the comparison table + plot
 	for c in configs/*.yaml; do $(PY) -m patrolbot.runner --config $$c; done
