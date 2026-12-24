@@ -2,31 +2,32 @@
   "slug": "patrolbot",
   "name": "PatrolBot",
   "title": "A robot that maps an unknown building",
-  "summary": "A simulated robot explores a building it has no map of. It builds a map from lidar, picks where to look next, plans a path and drives there.",
-  "result": "In two test buildings, 11 of 12 runs mapped about 96% of the reachable floor.",
+  "summary": "A simulated robot is placed in a building it has no map of. It has to decide where to go next and when it is finished. It builds a map from lidar, a sensor that measures distance to walls, and explores until it finds nowhere new to go.",
+  "result": "In simulation, 11 of 12 runs mapped about 96% of two buildings. One stopped at 67%.",
   "links": {
     "code": "https://github.com/Gedo-man/patrolbot",
     "site": "https://gedo-man.github.io/patrolbot/"
   },
   "skills": [
-    "Python",
-    "MuJoCo",
+    "Robotics",
+    "Path planning",
     "Occupancy grid mapping",
-    "Path planning"
+    "MuJoCo",
+    "Python"
   ],
   "date": "2026",
   "sections": [
     {
       "title": "How it works",
-      "body": "Lidar readings update a map of walls and open floor. The robot picks a spot at the edge of the known area, plans a path with A*, and drives there."
+      "body": "Each lidar scan updates a grid that marks wall, open floor or unknown. The robot picks a place where known floor meets unknown, plans a path there with A*, and drives along it. Two rules for picking were tried: the nearest place, or the one with the most unknown map around it for the distance."
     },
     {
       "title": "Measured",
-      "body": "In the loop and maze buildings, 11 of 12 runs mapped about 96% of the reachable floor. One maze run stopped at 67%."
+      "body": "In the loop and maze buildings, 11 of 12 runs mapped about 96% of the floor the robot could reach. In a third building, an office, runs ended at 94% to 96%, but the robot touched walls."
     },
     {
       "title": "Not solved yet",
-      "body": "The robot touches walls in the office building. It runs in simulation only and is given its exact position."
+      "body": "One maze run stopped at 67%, because the robot gave up on the last opening it could use. Wall contact in the office changes with the simulator version, and the reason is not known. Three runs per setup are too few to say which rule is better. The simulator gives the robot its exact position, and there is no physical robot."
     }
   ],
   "cover": {
